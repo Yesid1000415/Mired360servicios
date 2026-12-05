@@ -1804,7 +1804,7 @@
 
     // Llamada RPC directa por HTTP hacia Supabase (100% libre de bloqueos de CDN)
     async function supabaseRpc(fnName, params) {
-      const rpcUrl = `${cfg.url}/rest/v1/rpc/${fnName}${fnName === 'catalogo_publico' ? '?actualizacion=' + Date.now() : ''}`;
+      const rpcUrl = `${cfg.url}/rest/v1/rpc/${fnName}`;
       const res = await fetch(rpcUrl, {
         cache: 'no-store',
         method: 'POST',
