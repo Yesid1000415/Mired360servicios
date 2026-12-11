@@ -1,0 +1,32 @@
+[
+  {
+    "operator": "Claro",
+    "service": "Internet hogar",
+    "plan": "250 Megas",
+    "price": 59900
+  },
+  {
+    "operator": "Claro",
+    "service": "Internet hogar",
+    "plan": "500 Megas + entretenimiento",
+    "price": 79900
+  },
+  {
+    "operator": "Claro",
+    "service": "Internet hogar",
+    "plan": "910 Megas + entretenimiento",
+    "price": 79900
+  },
+  {
+    "operator": "ETB",
+    "service": "Internet hogar",
+    "plan": "500 Megas",
+    "price": 52900
+  },
+  {
+    "operator": "ETB",
+    "service": "Internet hogar",
+    "plan": "910 Megas",
+    "price": 57900
+  }
+]
