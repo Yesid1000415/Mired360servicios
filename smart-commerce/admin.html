@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>MIRED360 | Catálogo comercial</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+  <header><p>MIRED360 Smart Commerce</p><h1>Catálogo comercial</h1></header>
+  <nav aria-label="Navegación comercial">
+    <a href="./prospectos.html">Prospectos</a>
+    <a href="./admin.html">Catálogo</a>
+    <a href="./asesores.html">Enlaces para asesores</a>
+    <a href="./">Consulta pública</a>
+  </nav>
+  <section>
+    <form id="login" hidden>
+      <label>Correo<input id="email" type="email" autocomplete="username" required></label>
+      <label>Contraseña<input id="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary">Ingresar</button>
+    </form>
+    <button id="logout" hidden>Cerrar sesión</button>
+    <p id="status" role="status">Comprobando sesión…</p>
+    <div id="panel" hidden><form id="catalog"><div id="offers"></div><div class="controls"><button type="button" id="add">Agregar oferta</button><button class="primary">Publicar catálogo</button></div></form></div>
+  </section>
+</main>
+<script type="module" src="./catalog-admin.js"></script>
+</body>
+</html>
