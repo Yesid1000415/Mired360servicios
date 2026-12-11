@@ -1,4 +1,32 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MIRED360 | Prospectos</title><style>body{font:16px system-ui;background:#f1f5f9;color:#0f172a}main{max-width:900px;margin:auto;padding:20px}input,button,select{font:inherit;padding:12px;margin:5px;max-width:95%}article{background:white;padding:16px;margin:12px 0;border-radius:12px}button{background:#0f172a;color:white;border:0;border-radius:8px}</style><main><h1>MIRED360 | Prospectos</h1><form id="login"><input id="email" type="email" placeholder="Correo" required><input id="password" type="password" placeholder="Contraseña" required><button>Ingresar</button></form><button id="logout" hidden>Cerrar sesión</button><button id="refresh" hidden>Actualizar</button><p id="status" role="status"></p><div id="rows"></div></main><script type="module">
-import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.89.0';
-const db=createClient('https://keknzvkfdjjqzijayubw.supabase.co','sb_publishable_yUxAzTHRbMVeMrSbyd1xGA_df-11CEh');const $=id=>document.getElementById(id);async function load(){const {data:{user},error}=await db.auth.getUser();const admin=!error&&user?.app_metadata?.role==='admin';$('login').hidden=!!user;$('logout').hidden=!user;$('refresh').hidden=!admin;$('rows').replaceChildren();if(!admin){$('status').textContent=user?'Acceso reservado al administrador':'Ingresa con tu cuenta de Dirección Comercial';return}const r=await db.from('smart_commerce_requests').select('id,customer,phone,city,service,operator,plan,status,created_at').order('created_at',{ascending:false}).limit(100);if(r.error){$('status').textContent='No se pudieron consultar las solicitudes';return}$('status').textContent=r.data.length+' solicitudes';for(const o of r.data){const card=document.createElement('article');const title=document.createElement('h3');title.textContent=o.customer;const p=document.createElement('p');p.textContent=[o.phone,o.city,o.operator,o.service,o.plan].join(' · ');const select=document.createElement('select');for(const v of ['Nuevo','Contactado','Asignado','Descartado']){const opt=new Option(v,v);select.add(opt)}select.value=o.status;const save=document.createElement('button');save.textContent='Guardar estado';save.onclick=async()=>{const r=await db.from('smart_commerce_requests').update({status:select.value}).eq('id',o.id);$('status').textContent=r.error?'No se pudo guardar':'Estado actualizado'};card.append(title,p,select,save);$('rows').append(card)}}$('login').onsubmit=async e=>{e.preventDefault();const r=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});$('password').value='';if(r.error){$('status').textContent='No se pudo iniciar sesión';return}await load()};$('logout').onclick=async()=>{await db.auth.signOut();await load()};$('refresh').onclick=load;load();
-</script></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>MIRED360 | Bandeja de prospectos</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+  <header><p>MIRED360 Smart Commerce</p><h1>Bandeja de prospectos</h1></header>
+  <nav aria-label="Navegación comercial">
+    <a href="./prospectos.html">Prospectos</a>
+    <a href="./admin.html">Catálogo</a>
+    <a href="./asesores.html">Enlaces para asesores</a>
+    <a href="./">Consulta pública</a>
+  </nav>
+  <section>
+    <form id="login" hidden>
+      <label>Correo<input id="email" type="email" autocomplete="username" required></label>
+      <label>Contraseña<input id="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary">Ingresar</button>
+    </form>
+    <button id="logout" hidden>Cerrar sesión</button>
+    <p id="status" role="status">Comprobando sesión…</p>
+    <div id="panel" hidden><div class="controls"><button id="reload">Actualizar</button><button id="previous">Anterior</button><button id="next">Siguiente</button></div><div id="rows"></div></div>
+  </section>
+</main>
+<script type="module" src="./prospects.js"></script>
+</body>
+</html>
