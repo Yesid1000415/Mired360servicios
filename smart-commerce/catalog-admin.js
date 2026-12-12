@@ -1,5 +1,6 @@
 import { byId, db, element, staffPage } from './staff.js';
 import { services, operators } from './config.js';
+import { imageUrl, offerDetails } from './offer-details.js';
 
 const form = byId('catalog');
 const status = byId('status');
@@ -29,6 +30,14 @@ function render() {
       type: 'number', value: record.price, required: true, min: 1, max: 100000000, step: 1
     });
     price.oninput = () => { record.price = Number(price.value); };
+    const description = Object.assign(element('textarea', '', element('label', 'Descripción del plan', card)), {
+      value: record.description ?? '', placeholder: offerDetails(record).description, maxLength: 500, rows: 3
+    });
+    description.oninput = () => { record.description = description.value; };
+    const image = Object.assign(element('input', '', element('label', 'Enlace HTTPS de la imagen', card)), {
+      value: record.image ?? '', type: 'url', maxLength: 1000, placeholder: 'https://…'
+    });
+    image.oninput = () => { record.image = image.value; };
     const remove = element('button', 'Retirar oferta', card);
     remove.type = 'button';
     remove.onclick = () => { offers = offers.filter(item => item !== record); render(); };
@@ -48,7 +57,13 @@ byId('add').onclick = () => {
 form.onsubmit = async event => {
   event.preventDefault();
   if (submitting || revision == null) return;
-  const cleaned = offers.map(offer => ({ ...offer, plan: offer.plan.trim() }));
+  const cleaned = offers.map(offer => ({
+    ...offer, plan: offer.plan.trim(), description: (offer.description ?? '').trim(), image: (offer.image ?? '').trim()
+  }));
+  if (cleaned.some(offer => offer.image && (!offer.image.startsWith('https://') || !imageUrl(offer.image)))) {
+    status.textContent = 'Usa un enlace HTTPS para cada imagen personalizada.';
+    return;
+  }
   if (cleaned.some(offer => !offer.plan)) {
     status.textContent = 'Completa el nombre de cada plan.';
     return;

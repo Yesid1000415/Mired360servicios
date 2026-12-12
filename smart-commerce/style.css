@@ -27,3 +27,16 @@ article{border:1px solid #dbe3ee;padding:1rem;margin:.65rem 0;border-radius:.7re
 article h2,article h3{margin:0}
 .controls{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
 .help{color:#46536a;font-size:.9rem}
+
+main.public{max-width:66rem}
+.plan-grid,.plan-filters{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.plan-grid{margin-bottom:1.25rem}
+.plan-card{display:flex;flex-direction:column;overflow:hidden;padding:0;margin:0;box-shadow:0 .2rem .7rem #13223d12}
+.plan-card img{display:block;width:100%;height:14rem;object-fit:contain;background:#0b2043}
+.plan-body{display:flex;flex:1;flex-direction:column;padding:1rem}
+.plan-body h3{font-size:1.25rem}
+.plan-body p{margin:.45rem 0}
+.plan-service{font-size:.85rem;color:#46536a}
+.plan-body .plan-price{margin-top:auto;padding:.65rem 0;font-weight:750;font-size:1.15rem}
+.plan-body button{width:100%}
+textarea{display:block;width:100%;margin-top:.25rem;padding:.65rem .8rem;border:1px solid #9aabc0;border-radius:.55rem;font:inherit;resize:vertical}
