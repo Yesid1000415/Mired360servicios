@@ -43,8 +43,9 @@ function cityForm() {
   create('p', [state.operator, state.plan].join(' · '));
   const form = create('form', '');
   const input = field(form, 'Municipio de instalación', {
-    required: true, minLength: 2, maxLength: 100, list: 'municipios', value: state.city ?? ''
+    required: true, minLength: 2, maxLength: 100, value: state.city ?? ''
   });
+  input.setAttribute('list', 'municipios');
   const cities = create('datalist', '', form);
   cities.id = 'municipios';
   for (const city of ['Madrid', 'Funza', 'Mosquera', 'Facatativá', 'Soacha']) {
