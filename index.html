@@ -1750,6 +1750,7 @@
   <script type="module">
     const cfg = window.MIRED360_CLOUD || {};
     const q = new URLSearchParams(location.search);
+    const advisorWhatsApp = /^[a-z0-9_-]{1,60}$/.test(q.get('asesor') || '') ? '573237299012' : '';
     const slug = q.get('tienda') || cfg.slugPrincipal || 'mired360';
 
     let shop = null;
@@ -2105,6 +2106,7 @@
     }
 
     function contactProviderPro() {
+      if (advisorWhatsApp) return 'WhatsApp';
       const external = normalizeContactUrlPro(shop?.contacto_url || '');
       if (!external) return 'WhatsApp';
       try {
@@ -2125,6 +2127,7 @@
     }
 
     function contactLinkPro(message) {
+      if (advisorWhatsApp) return 'https://wa.me/' + advisorWhatsApp + '?text=' + encodeURIComponent(message);
       if (!shop) return 'https://wa.me/573229432085?text=' + encodeURIComponent(message);
       const external = normalizeContactUrlPro(shop.contacto_url || '');
       if (external) {
@@ -2536,6 +2539,21 @@
       filter = e.target.value;
       render();
     };
+
+    if (advisorWhatsApp) {
+      const contact = contactLinkPro('Hola, quiero recibir asesoría comercial de MIRED360SERVICIOS.\n' + attributionPro());
+      for (const link of document.querySelectorAll('a[href="https://wa.me/573229432085"]')) {
+        link.href = contact;
+        if (link.textContent.includes('322 943 2085')) {
+          link.textContent = link.textContent.replace('322 943 2085', '323 729 9012');
+        }
+      }
+      for (const item of document.querySelectorAll('#beneficios small, #preguntas .faqAnswer p')) {
+        if (item.textContent.includes('322 943 2085')) {
+          item.textContent = item.textContent.replace('322 943 2085', '323 729 9012');
+        }
+      }
+    }
 
     load();
   </script>
