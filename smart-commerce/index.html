@@ -17,6 +17,17 @@
   </section>
   <footer><a href="../privacidad/">Política de privacidad</a> · <a href="../">MIRED360SERVICIOS</a></footer>
 </main>
-<script type="module" src="./intake.js?v=catalogo-2"></script>
+<script type="module">
+  import { referral } from './config.js';
+
+  const code = referral(new URLSearchParams(location.search).get('asesor') ?? '');
+  if (code) {
+    const website = new URL('../', location.href);
+    website.searchParams.set('asesor', code);
+    location.replace(website.href);
+  } else {
+    import('./intake.js?v=catalogo-2');
+  }
+</script>
 </body>
 </html>
