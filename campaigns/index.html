@@ -332,7 +332,7 @@
                 <button type="button" class="btn btn-secondary" id="inboxRefresh">↻ Actualizar</button>
               </div>
             </div>
-            <details class="yjk-reports"><summary>Informes de campañas</summary><p id="inboxBatchReportLabel" class="muted" style="margin:7px 0">Consultando la última base...</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="apiBatchExportExcel" type="button" class="btn btn-secondary">⬇ Descargar resultados Excel</button><button id="apiBatchExportPDF" type="button" class="btn btn-secondary">⬇ Descargar resultados PDF</button></div></details>
+            <details class="yjk-reports" id="inboxReports" hidden><summary>Informes de campañas</summary><p id="inboxBatchReportLabel" class="muted" style="margin:7px 0">Consultando la última base...</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="apiBatchExportExcel" type="button" class="btn btn-secondary">⬇ Descargar resultados Excel</button><button id="apiBatchExportPDF" type="button" class="btn btn-secondary">⬇ Descargar resultados PDF</button></div></details>
             <div class="wa-inbox-stats">
               <div class="wa-inbox-stat"><div class="wa-stat-icon">◉</div><div><span>Conversaciones</span><strong id="inboxConversationCount">—</strong></div></div>
               <div class="wa-inbox-stat"><div class="wa-stat-icon green">●</div><div><span>Sin leer</span><strong id="inboxUnreadCount">—</strong></div></div>
@@ -416,7 +416,7 @@
             </div>
             <div class="two-col">
               <div class="card"><div class="large-channel">◎</div><h2>WhatsApp normal / Business</h2><p class="muted">Operación asistida desde el teléfono o WhatsApp Web, sin automatizaciones no oficiales. La plataforma prepara el mensaje y abre el chat; tú decides si enviarlo.</p><span class="status available">Disponible</span></div>
-              <div class="card"><div class="large-channel">☁</div><h2>WhatsApp Cloud API</h2><p class="muted">Conexión oficial de Meta. Se necesitan token vigente, número registrado, webhook firmado y plantillas aprobadas. La conexión de MIRED360 aún no está verificada; no habilita envíos automáticos.</p><span class="status pending">Conexión verificada · plantillas pendientes</span></div>
+              <div class="card"><div class="large-channel">☁</div><h2>WhatsApp Cloud API</h2><p class="muted">Conexión oficial de Meta. Se necesitan token vigente, número registrado, webhook firmado y plantillas aprobadas. El acceso a la bandeja no confirma que Meta esté recibiendo y entregando mensajes.</p><span class="status pending">Requiere diagnóstico de administración</span></div>
             </div>
             <div id="apiOwnerPanel" class="card api-control-panel" hidden>
               <div class="card-header api-control-head">
