@@ -1653,14 +1653,15 @@ async function apiBatchChange(action){
   finally{apiBatchState.busy=false;}
 }
 async function inboxSendApprovedTemplate(){
-  if(!inboxState.current||!state.org)return;
+  if(!inboxState.current||!state.org||!inboxState.threadReady||inboxState.templateBusy||inboxState.sendBusy||inboxState.modeBusy)return;
   if(!$("inboxTemplateConsent").checked)return toast("Confirma la autorización comercial del cliente.",true);
   if(!confirm("¿Enviar al cliente la plantilla comercial aprobada por Meta desde el número 313? Meta puede cobrarla."))return;
-  const btn=$("inboxSendTemplate");
-  btn.disabled=true;
+  const phone=inboxState.current;
+  inboxState.templateBusy=true;
+  inboxUpdateComposer();
   $("inboxTemplateStatus").textContent="Enviando solicitud a Meta…";
   try{
-    const result=await apiBatchRequest("POST",{action:"single",org_id:state.org.id,phone:inboxState.current,consent_confirmed:true,consent_source:$('inboxConsentSource').value.trim(),name:$('inboxChatName').textContent});
+    const result=await apiBatchRequest("POST",{action:"single",org_id:state.org.id,phone,consent_confirmed:true,consent_source:$('inboxConsentSource').value.trim(),name:$('inboxChatName').textContent});
     $("inboxTemplateStatus").textContent=result.submitted
       ?"Meta aceptó la plantilla. Confirma después si fue entregada."
       :"No se envió: "+(result.reason||"Revisa el consentimiento.");
@@ -1672,14 +1673,14 @@ async function inboxSendApprovedTemplate(){
   }catch(error){
     $("inboxTemplateStatus").textContent=error.message||"No se pudo enviar la plantilla.";
     toast(error.message||"No se envió la plantilla.",true);
-  }finally{btn.disabled=false;}
+  }finally{inboxState.templateBusy=false;inboxUpdateComposer();}
 }
 
 const inboxState={
   conversations:[],current:null,messages:[],mode:'ia',canReply:false,
   filter:'todos',listBusy:false,threadBusy:false,sendBusy:false,
   modeBusy:false,searchTimer:null,pollTimer:null,badgePoll:null,searchPending:false,requestSerial:0,
-  lastThreadId:null,lastMessageCount:0,lastThreadFingerprint:'',threadRequestId:0,moreMayExist:false
+  lastThreadId:null,lastMessageCount:0,lastThreadFingerprint:'',threadRequestId:0,moreMayExist:false,threadReady:false,templateBusy:false
 };
 const inboxTime=(value)=>value?new Date(value).toLocaleTimeString('es-CO',{timeZone:'America/Bogota',hour:'2-digit',minute:'2-digit'}):'';
 const inboxDate=(value)=>value?new Date(value).toLocaleDateString('es-CO',{timeZone:'America/Bogota',day:'numeric',month:'short',year:'numeric'}):'';
@@ -1707,8 +1708,7 @@ async function inboxRequest(method='GET',params={}){
     },...(method==='POST'?{body:JSON.stringify(params)}:{}),cache:'no-store'
   });
   const payload=await res.json().catch(()=>({}));
-  if(!res.ok)throw new Error(payload?.error||
-    'El servidor no pudo completar la operación.');
+  if(!res.ok){const detail=payload?.meta_message?(' · Meta '+(payload.meta_code||'')+': '+payload.meta_message):'';throw new Error((payload?.error||'El servidor no pudo completar la operación.')+detail);}
   return payload;
 }
 function inboxUpdateCounters(){
@@ -1747,7 +1747,7 @@ function inboxRenderList(){
       '<span class="wa-inbox-row-main">'+
         '<span class="wa-inbox-row-top"><strong title="'+html(name)+'">'+html(name)+'</strong>'+
            '<time>'+html(inboxSummaryTime(c.ultimo_en))+'</time></span>'+
-        '<span class="wa-inbox-row-excerpt">'+(c.direccion==='saliente'?'✓ ':'')+html(preview)+'</span>'+
+        '<span class="wa-inbox-row-excerpt">'+(c.direccion==='saliente'?'Tú: ':'')+html(preview)+'</span>'+
         '<span class="wa-inbox-row-sub"><span class="wa-inbox-tag'+(human?' humano':'')+'">'+(human?'● En atención':'◉ IA disponible')+'</span>'+
            (unread?'<span class="wa-inbox-unread">'+(unread>99?'99+':unread)+'</span>':'')+
         '</span>'+
@@ -1757,7 +1757,6 @@ function inboxRenderList(){
      inboxState.filter==='humano'?'No hay conversaciones en atención humana.':
      'No encontramos conversaciones para esta búsqueda.')+
     '</div>';
-  $('inboxLastSync').textContent='Actualizado '+inboxTime(new Date().toISOString());
   inboxUpdateCounters();
 }
 async function inboxLoadList({quiet=false}={}){
@@ -1778,11 +1777,16 @@ async function inboxLoadList({quiet=false}={}){
     inboxState.conversations=nextRows;
     inboxState.moreMayExist=Boolean(result.more_may_exist);
     inboxRenderList();
+    $('inboxLastSync').textContent='Actualizado '+inboxTime(new Date().toISOString());
+    $('inboxConnection').className='wa-inbox-live';
+    $('inboxConnectionText').textContent='Bandeja sincronizada';
     if(!$('inboxSearch').value.trim()&&(!quiet||hasNewConversation||hasMoreUnread)){
       $('inboxList').scrollTop=0;
     }
   }catch(error){
     $('inboxLastSync').textContent='Sin conexión';
+    $('inboxConnection').className='wa-inbox-live pending';
+    $('inboxConnectionText').textContent='Error de sincronización';
     if(!quiet)toast(error?.message||'No fue posible obtener las conversaciones.',true);
   }finally{
     inboxState.listBusy=false;
@@ -1793,12 +1797,14 @@ async function inboxLoadList({quiet=false}={}){
   }
 }
 function inboxRenderThread(){
-  // Más recientes primero: no dependemos de un desplazamiento interno roto.
-  const messages=[...inboxState.messages].reverse();
+  // El servidor retorna cronológicamente; mantener ese orden.
+  const messages=[...inboxState.messages].sort((a,b)=>new Date(a.creado_en)-new Date(b.creado_en));
   const scroll=$('inboxThread');
   const oldNearBottom=scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<100;
+  const oldTop=scroll.scrollTop;
+  const firstRender=inboxState.lastThreadFingerprint==='';
   const last=messages[messages.length-1];
-  const fingerprint=messages.map(m=>(m.id||'')+':'+(m.estado||'')).join('|');
+  const fingerprint=JSON.stringify(messages.map(m=>[m.id,m.estado,m.texto,m.creado_en]));
   if(fingerprint===inboxState.lastThreadFingerprint)return;
   let lastDay='';
   scroll.innerHTML=messages.length?messages.map(m=>{
@@ -1806,19 +1812,20 @@ function inboxRenderThread(){
     let divider='';
     if(msgDate!==lastDay){lastDay=msgDate;divider='<div class="wa-inbox-date">'+html(msgDate)+'</div>';}
     const outgoing=m.direccion==='saliente';
-    const label=outgoing?(m.estado==='read'?'✓✓ Leído':m.estado==='delivered'?'✓✓ Entregado':m.estado==='failed'?'Error de entrega':'✓ Enviado'):'Recibido';
+    const label=outgoing?(m.estado==='read'?'✓✓ Leído':m.estado==='delivered'?'✓✓ Entregado':m.estado==='failed'?'No entregado':m.estado==='sent'?'✓ Enviado':'Estado sin confirmar'):'Recibido';
     const messageText=String(m.texto||'').trim()||('[Archivo o mensaje '+(m.tipo||'multimedia')+']');
-    return divider+'<div class="wa-inbox-message'+(outgoing?' out':'')+'">'+
+    return divider+'<div class="wa-inbox-message'+(outgoing?' out':'')+(m.estado==='failed'?' failed':'')+'">'+
       '<div class="wa-inbox-bubble">'+html(messageText)+'</div>'+
       '<div class="wa-inbox-meta"><time>'+html(inboxTime(m.creado_en))+'</time>'+
       '<span>'+html(label)+'</span></div></div>';
   }).join(''):'<div class="wa-inbox-thread-empty">Todavía no hay mensajes en esta conversación.</div>';
-  scroll.scrollTop=0;
+  scroll.scrollTop=(firstRender||oldNearBottom)?scroll.scrollHeight:oldTop;
   inboxState.lastThreadId=last?.id||null;
   inboxState.lastMessageCount=messages.length;
   inboxState.lastThreadFingerprint=fingerprint;
 }
 function inboxUpdateComposer(){
+  const ready=inboxState.threadReady;
   const human=inboxState.mode==='humano';
   $('inboxChatMode').textContent=human?'Atención humana':'MIRED360 IA';
   $('inboxChatMode').className='wa-inbox-mode-chip'+(human?' humano':'');
@@ -1827,9 +1834,11 @@ function inboxUpdateComposer(){
     ?'MIRED360 IA está pausada en este chat. Tú decides cuándo responder.'
     :'MIRED360 IA puede responder automáticamente. Para escribir, toma la conversación.';
   $('inboxToggleHuman').textContent=human?'Devolver a MIRED360 IA':'Atender personalmente';
-  $('inboxToggleHuman').disabled=inboxState.modeBusy;
-  $('inboxTemplatePanel').hidden=inboxState.canReply;
-  const canSend=human&&inboxState.canReply;
+  $('inboxToggleHuman').disabled=!ready||inboxState.modeBusy||inboxState.sendBusy||inboxState.templateBusy;
+  $('voiceDial').disabled=!ready||inboxState.sendBusy;
+  $('inboxTemplatePanel').hidden=!ready||inboxState.canReply;
+  $('inboxSendTemplate').disabled=!ready||inboxState.templateBusy||inboxState.modeBusy||inboxState.sendBusy;
+  const canSend=ready&&human&&inboxState.canReply&&!inboxState.modeBusy&&!inboxState.templateBusy;
   $('inboxReply').disabled=!canSend||inboxState.sendBusy;
   $('inboxSend').disabled=!canSend||inboxState.sendBusy||
     !$('inboxReply').value.trim();
@@ -1838,6 +1847,7 @@ function inboxUpdateComposer(){
     ?'La ventana de atención de 24 horas terminó. Solo podrás iniciar otra conversación con una plantilla aprobada y la autorización correspondiente.'
     :human?'Ventana activa: puedes responder al cliente por la API oficial de Meta.'
       :'Ventana activa: pulsa «Atender personalmente» para pausar la IA y responder.';
+  if(!ready){$('inboxChatMode').textContent='Sin confirmar';$('inboxAttentionLabel').textContent='Esperando datos del servidor';$('inboxAttentionHint').textContent='No se permiten acciones hasta cargar el chat.';$('inboxWindowNotice').textContent='Actualiza la conversación antes de responder.';}
   $('inboxReplyCount').textContent=$('inboxReply').value.length.toLocaleString('es-CO')+' / 4.000';
 }
 async function inboxLoadThread(phone,{quiet=false}={}){
@@ -1848,6 +1858,7 @@ async function inboxLoadThread(phone,{quiet=false}={}){
     const result=await inboxRequest('GET',{action:'thread',phone});
     if(inboxState.current!==phone||requestId!==inboxState.threadRequestId)return;
     inboxState.messages=result.messages||[];
+    inboxState.threadReady=true;
     inboxState.mode=result.mode||'ia';
     inboxState.canReply=Boolean(result.can_reply);
     const listItem=inboxState.conversations.find(x=>x.telefono===phone);
@@ -1859,7 +1870,7 @@ async function inboxLoadThread(phone,{quiet=false}={}){
     inboxUpdateComposer();
     if(!quiet) {
       const node=$('inboxConversation');
-      node.scrollIntoView({block:'start',behavior:'instant'});
+      if(window.matchMedia('(max-width: 740px)').matches)node.scrollIntoView({block:'start',behavior:'instant'});
     }
     if(!quiet){
       await inboxRequest('POST',{action:'read',phone});
@@ -1869,12 +1880,19 @@ async function inboxLoadThread(phone,{quiet=false}={}){
       }
     }
   }catch(error){
+    if(inboxState.current===phone&&requestId===inboxState.threadRequestId){inboxState.threadReady=false;inboxUpdateComposer();if(!quiet)$('inboxThread').innerHTML='<div class="wa-inbox-thread-empty">No se pudo cargar el historial. Pulsa Actualizar.</div>';}
     if(!quiet)toast(error?.message||'No se pudo leer la conversación.',true);
   }finally{if(requestId===inboxState.threadRequestId)inboxState.threadBusy=false;}
 }
 async function inboxOpen(phone){
-  if(!phone||inboxState.sendBusy)return;
+  if(!phone||inboxState.sendBusy||inboxState.modeBusy||inboxState.templateBusy)return;
   inboxState.current=phone;
+  inboxState.threadReady=false;
+  inboxState.canReply=false;
+  inboxState.mode='ia';
+  $('inboxChatName').textContent='Cargando conversación…';
+  $('inboxChatPhone').textContent='+'+phone;
+  inboxUpdateComposer();
   inboxState.lastThreadId=null;
   inboxState.lastThreadFingerprint='';
   inboxState.lastMessageCount=0;
@@ -1891,6 +1909,8 @@ async function inboxOpen(phone){
   await inboxLoadThread(phone);
 }
 function inboxCloseMobile(){
+  if(inboxState.sendBusy||inboxState.modeBusy||inboxState.templateBusy)return;
+  inboxState.threadReady=false;
   $('inboxShell').classList.remove('show-chat');
   inboxState.current=null;
   $('inboxConversation').hidden=true;
@@ -1899,7 +1919,7 @@ function inboxCloseMobile(){
 }
 async function inboxChangeMode(){
   const phone=inboxState.current;
-  if(!phone||inboxState.modeBusy)return;
+  if(!phone||!inboxState.threadReady||inboxState.modeBusy||inboxState.sendBusy||inboxState.templateBusy)return;
   const next=inboxState.mode==='humano'?'ia':'humano';
   if(next==='ia'&&!confirm('¿Devolver esta conversación a MIRED360 IA? El asistente podrá volver a contestar automáticamente.'))return;
   inboxState.modeBusy=true;
@@ -1918,7 +1938,7 @@ async function inboxChangeMode(){
 }
 async function inboxReplyToClient(event){
   event.preventDefault();
-  if(inboxState.sendBusy||!inboxState.current)return;
+  if(inboxState.sendBusy||inboxState.modeBusy||inboxState.templateBusy||!inboxState.threadReady||!inboxState.current)return;
   const phone=inboxState.current;
   const text=$('inboxReply').value.trim();
   if(!text||text.length>4000)return toast('Escribe una respuesta de hasta 4.000 caracteres.',true);
@@ -1952,14 +1972,7 @@ function inboxStart(){
     const currentPhone=inboxState.current;
     if(currentPhone&&!inboxState.threadBusy){
       await inboxLoadThread(currentPhone,{quiet:true});
-      // Actualizar lectura ANTES de recargar «Sin leer», sin marcar
-      // mensajes futuros como leídos.
-      if(inboxState.current===currentPhone){
-        try{
-          await inboxRequest('POST',{action:'read',phone:currentPhone});
-          inboxMarkReadLocally(currentPhone);
-        }catch(error){console.warn('No se actualizó lectura del chat',error);}
-      }
+      // El refresco automático no modifica los estados de lectura.
     }
     await inboxLoadList({quiet:true});
   },20000);
@@ -2007,6 +2020,7 @@ function inboxBindEvents(){
     inboxRenderList();
   }));
   $('inboxBack').addEventListener('click',inboxCloseMobile);
+  $('inboxNewest').addEventListener('click',()=>{$('inboxThread').scrollTop=$('inboxThread').scrollHeight;});
   $('inboxToggleHuman').addEventListener('click',inboxChangeMode);
   $('inboxReply').addEventListener('input',inboxUpdateComposer);
   $('inboxReplyForm').addEventListener('submit',inboxReplyToClient);
