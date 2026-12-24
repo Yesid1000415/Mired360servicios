@@ -518,20 +518,35 @@ td strong{color:#263d58}
 .wa-inbox-chat-header,.wa-inbox-agent-bar,.wa-inbox-composer{flex-shrink:0}
 
 
-/* BANDEJA v13: vista sin scroll anidado, respuesta y mensajes recientes visibles */
-.wa-inbox-shell{height:auto!important;max-height:none!important;min-height:420px!important;overflow:visible!important;align-items:start}
-.wa-inbox-sidebar{max-height:75vh;min-height:420px;position:sticky;top:12px;overflow:hidden}
-.wa-inbox-chat{height:auto!important;min-height:420px!important;overflow:visible!important}
-.wa-inbox-conversation{height:auto!important;min-height:420px!important;overflow:visible!important}
-.wa-inbox-chat-header{order:0}
-.wa-inbox-agent-bar{order:1}
-.wa-inbox-composer{order:2;position:relative;z-index:1;border-bottom:1px solid #e4edeb}
-.wa-inbox-thread{order:3;display:flex!important;flex-direction:column!important;flex:none!important;height:auto!important;min-height:120px!important;max-height:none!important;overflow:visible!important;scroll-behavior:auto}
-.wa-inbox-thread::before{content:"MENSAJES MÁS RECIENTES PRIMERO";display:block;align-self:center;color:#64847f;font-size:.65rem;font-weight:800;letter-spacing:.08em;padding:8px}
+/* YJK: chronology, independently scrolling conversation and fixed composer */
+.yjk-reports{border:1px solid #dce5eb;border-radius:12px;background:#fff;padding:12px 16px;margin:12px 0}
+.yjk-reports summary{font-weight:750;cursor:pointer;color:#254356}
+.wa-inbox-live.pending{background:#fff3d9;border-color:#f1dba1;color:#785410}
+.wa-inbox-live.pending span{background:#c38b20;box-shadow:none}
+.wa-inbox-shell{height:clamp(560px,72dvh,820px);min-height:0;max-height:none;overflow:hidden;align-items:stretch;border-radius:16px}
+.wa-inbox-sidebar,.wa-inbox-chat,.wa-inbox-conversation{min-height:0;min-width:0;overflow:hidden}
+.wa-inbox-sidebar{height:100%;position:static;max-height:none;display:flex;flex-direction:column}
+.wa-inbox-list{min-height:0;flex:1 1 0;overflow-y:auto}
+.wa-inbox-chat,.wa-inbox-conversation{height:100%}
+.wa-inbox-chat-header{order:0;min-height:64px;padding:10px 16px}
+.wa-inbox-agent-bar{order:1;padding:8px 12px;flex-wrap:wrap}
+.wa-inbox-thread{order:2;flex:1 1 0!important;min-height:82px;overflow-y:auto!important;overflow-x:hidden!important;height:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.wa-inbox-thread::before{content:none}
+.yjk-newest{order:3;align-self:flex-end;margin:4px 10px;padding:5px 9px;font-size:.72rem;flex-shrink:0}
+#inboxTemplatePanel{order:4;flex:0 1 auto;max-height:28dvh;overflow:auto;margin:4px 10px!important;padding:10px!important}
+.wa-inbox-composer{order:5;flex-shrink:0;background:#fff;padding:10px;border-top:1px solid #dce5eb}
+.wa-inbox-message.failed .wa-inbox-bubble{border:1px solid #e5a7a7;background:#fff4f4;color:#6a3030}
+.wa-inbox-message.failed .wa-inbox-meta{color:#a12b2b}
 @media(max-width:740px){
- .wa-inbox-shell{height:auto!important;min-height:500px!important;max-height:none!important}
- .wa-inbox-shell.show-chat .wa-inbox-chat{display:flex!important;min-height:500px!important}
- .wa-inbox-shell.show-chat .wa-inbox-sidebar{display:none!important}
- .wa-inbox-sidebar{position:static;max-height:75vh}
- .wa-inbox-thread{padding:15px!important}
+ .wa-inbox-shell{height:clamp(540px,85dvh,760px);min-height:0;max-height:none;overflow:hidden}
+ .wa-inbox-shell.show-chat .wa-inbox-chat{display:flex;height:100%;min-height:0}
+ .wa-inbox-shell.show-chat .wa-inbox-sidebar{display:none}
+ .wa-inbox-agent-bar{display:flex!important;gap:6px!important;padding:7px!important}
+ #inboxConversation .wa-inbox-agent-bar{display:flex!important;flex-wrap:wrap}
+ #inboxConversation .wa-inbox-agent-bar>div{width:100%;flex-basis:100%}
+ #inboxConversation .wa-inbox-agent-bar>button{width:auto;flex:1;font-size:.68rem;padding:7px}
+ .wa-inbox-thread{padding:10px!important;min-height:64px}
+ .wa-inbox-composer{padding:7px}
+ #inboxTemplatePanel{max-height:25dvh}
+ .wa-inbox-window-notice{font-size:.69rem}
 }

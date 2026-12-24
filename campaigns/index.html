@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0a1530">
   <meta name="description" content="MIRED360 CAMPAIGNS: campañas asistidas, contactos con autorización y gestión comercial en WhatsApp.">
   <meta name="robots" content="noindex,nofollow">
-  <title>MIRED360 CAMPAIGNS | Plataforma comercial</title>
-  <link rel="stylesheet" href="./styles.css?v=20261030-inbox-v13">
+  <title>YJK WhatsApp | Centro comercial</title>
+  <link rel="stylesheet" href="./styles.css?v=yjk-inbox-01">
 <style>
 @media (max-width: 720px) {
   #inboxConversation .wa-inbox-agent-bar {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
@@ -20,7 +20,7 @@
 
   <section id="authScreen" class="auth-layout">
     <div class="auth-feature">
-      <div class="brand-mark"><span class="logo-symbol">M<span>↗</span></span><span>MIRED360 <strong>CAMPAIGNS</strong></span></div>
+      <div class="brand-mark"><span class="logo-symbol">Y<span>↗</span></span><span>YJK <strong>WHATSAPP</strong></span></div>
       <div class="auth-headline">
         <div class="eyebrow"><span class="pulse"></span> PLATAFORMA COMERCIAL</div>
         <h1>Convierte cada conversación en una <em>oportunidad real.</em></h1>
@@ -31,7 +31,7 @@
     </div>
     <div class="auth-form-wrap">
       <div class="auth-form-card">
-        <div class="mobile-brand brand-mark"><span class="logo-symbol">M<span>↗</span></span><span>MIRED360 <strong>CAMPAIGNS</strong></span></div>
+        <div class="mobile-brand brand-mark"><span class="logo-symbol">Y<span>↗</span></span><span>YJK <strong>WHATSAPP</strong></span></div>
         <div class="pill-icon">✦</div>
         <h2 id="authTitle">Bienvenido de nuevo</h2>
         <p class="muted" id="authSubtitle">Ingresa para continuar con tus campañas.</p>
@@ -59,7 +59,7 @@
 
   <div id="appScreen" class="app-layout" hidden>
     <aside id="sidebar" class="sidebar">
-      <div class="sidebar-brand brand-mark"><span class="logo-symbol">M<span>↗</span></span><span>MIRED360 <strong>CAMPAIGNS</strong></span></div>
+      <div class="sidebar-brand brand-mark"><span class="logo-symbol">Y<span>↗</span></span><span>YJK <strong>WHATSAPP</strong></span></div>
       <div class="sidebar-label">MENÚ PRINCIPAL</div>
       <nav aria-label="Navegación principal">
         <button data-page="resumen" class="nav-btn active"><span class="nav-ico">▦</span> Resumen</button>
@@ -323,16 +323,16 @@
 
           <section data-section="bandeja" class="page-section wa-inbox-section" hidden>
             <div class="page-head wa-inbox-pagehead">
-              <div><span class="eyebrow">CENTRO DE ATENCIÓN · MIRED360SERVICIOS</span>
-                <h1>Bandeja de WhatsApp</h1>
+              <div><span class="eyebrow">YJK COMUNICACIONES · ATENCIÓN COMERCIAL</span>
+                <h1>Conversaciones</h1>
                 <p class="muted">Conversaciones recibidas en el número corporativo +57 313 393 8312. Consulta, atiende y da seguimiento desde un mismo lugar.</p>
               </div>
               <div class="head-actions">
-                <span class="wa-inbox-live"><span></span> API oficial conectada</span>
+                <span class="wa-inbox-live pending" id="inboxConnection"><span></span><strong id="inboxConnectionText">Bandeja sin comprobar</strong></span><button type="button" class="btn btn-secondary" data-go="integraciones">Diagnóstico API</button>
                 <button type="button" class="btn btn-secondary" id="inboxRefresh">↻ Actualizar</button>
               </div>
             </div>
-            <div style="padding:14px 18px;margin:12px 0;border:1px solid #d6e2ee;border-radius:12px"><strong>Informes de mensajes masivos</strong><p id="inboxBatchReportLabel" class="muted" style="margin:7px 0">Consultando la última base...</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="apiBatchExportExcel" type="button" class="btn btn-secondary">⬇ Descargar resultados Excel</button><button id="apiBatchExportPDF" type="button" class="btn btn-secondary">⬇ Descargar resultados PDF</button></div></div>
+            <details class="yjk-reports" id="inboxReports" hidden><summary>Informes de campañas</summary><p id="inboxBatchReportLabel" class="muted" style="margin:7px 0">Consultando la última base...</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="apiBatchExportExcel" type="button" class="btn btn-secondary">⬇ Descargar resultados Excel</button><button id="apiBatchExportPDF" type="button" class="btn btn-secondary">⬇ Descargar resultados PDF</button></div></details>
             <div class="wa-inbox-stats">
               <div class="wa-inbox-stat"><div class="wa-stat-icon">◉</div><div><span>Conversaciones</span><strong id="inboxConversationCount">—</strong></div></div>
               <div class="wa-inbox-stat"><div class="wa-stat-icon green">●</div><div><span>Sin leer</span><strong id="inboxUnreadCount">—</strong></div></div>
@@ -355,7 +355,7 @@
                 <div id="inboxList" class="wa-inbox-list" role="list" aria-label="Conversaciones recientes">
                   <div class="wa-inbox-list-empty">Actualiza para consultar los mensajes recibidos.</div>
                 </div>
-                <div class="wa-inbox-side-foot">Conexión corporativa verificada. Actualización aproximada cada 20 segundos.</div>
+                <div class="wa-inbox-side-foot">Actualización cada 20 segundos mientras la bandeja está abierta.</div>
               </aside>
               <div class="wa-inbox-chat" id="inboxChatColumn">
                 <div id="inboxWelcome" class="wa-inbox-welcome">
@@ -369,23 +369,23 @@
                     <button id="inboxBack" type="button" class="wa-inbox-back" aria-label="Volver a conversaciones">‹</button>
                     <div class="wa-inbox-chat-avatar" id="inboxChatAvatar">M</div>
                     <div class="wa-inbox-chat-person"><strong id="inboxChatName">Contacto</strong><small id="inboxChatPhone">Número</small></div>
-                    <span id="inboxChatMode" class="wa-inbox-mode-chip">IA activa</span>
+                    <span id="inboxChatMode" class="wa-inbox-mode-chip">Cargando</span>
                   </div>
                   <div class="wa-inbox-agent-bar">
                     <div>
                       <strong id="inboxAttentionLabel">Atención automática</strong>
                       <small id="inboxAttentionHint">MIRED360 IA puede responder a este cliente.</small>
                     </div>
-                    <button id="voiceDial" type="button" class="btn btn-primary">Llamar por WhatsApp</button>
-                    <button id="inboxToggleHuman" type="button" class="btn btn-secondary wa-inbox-agent-btn">Atender personalmente</button>
+                    <button id="voiceDial" disabled type="button" class="btn btn-primary">Llamar por WhatsApp</button>
+                    <button id="inboxToggleHuman" disabled type="button" class="btn btn-secondary wa-inbox-agent-btn">Atender personalmente</button>
                   </div>
-                  <div class="wa-inbox-thread" id="inboxThread" role="log" aria-live="polite" aria-label="Historial de mensajes de WhatsApp"></div>
+                  <div class="wa-inbox-thread" id="inboxThread" role="log" aria-live="polite" aria-label="Historial de mensajes de WhatsApp"></div><button type="button" id="inboxNewest" class="btn btn-secondary yjk-newest">Ir al mensaje más reciente ↓</button>
                   <div id="inboxTemplatePanel" hidden class="card" style="padding:14px;margin:12px 0;border:1px solid #cddcf7;background:#f4f8ff">
                     <strong>Reabrir conversación con Meta</strong>
                     <p class="muted" style="margin:6px 0 10px">Cuando pasen 24 horas, envía la plantilla aprobada de Claro Hogar. El contacto debe tener autorización comercial registrada.</p>
                     <label class="check-row" style="margin-bottom:9px"><input type="checkbox" id="inboxTemplateConsent"> Confirmo que el cliente autorizó mensajes comerciales.</label>
                     <div class="field" style="margin:9px 0"><label for="inboxConsentSource">Fuente del consentimiento (si aún no está registrado)</label><input type="text" id="inboxConsentSource" maxlength="240" placeholder="Ej. Cliente solicitó información en formulario, fecha"></div>
-                    <button id="inboxSendTemplate" type="button" class="btn btn-primary">Enviar plantilla aprobada por Meta</button>
+                    <button id="inboxSendTemplate" disabled type="button" class="btn btn-primary">Enviar plantilla aprobada por Meta</button>
                     <p id="inboxTemplateStatus" class="muted" style="margin:8px 0 0;font-size:.84rem" role="status"></p>
                   </div>
                   <form id="inboxReplyForm" class="wa-inbox-composer">
@@ -416,7 +416,7 @@
             </div>
             <div class="two-col">
               <div class="card"><div class="large-channel">◎</div><h2>WhatsApp normal / Business</h2><p class="muted">Operación asistida desde el teléfono o WhatsApp Web, sin automatizaciones no oficiales. La plataforma prepara el mensaje y abre el chat; tú decides si enviarlo.</p><span class="status available">Disponible</span></div>
-              <div class="card"><div class="large-channel">☁</div><h2>WhatsApp Cloud API</h2><p class="muted">Conexión oficial de Meta. Se necesitan token vigente, número registrado, webhook firmado y plantillas aprobadas. La conexión de MIRED360 aún no está verificada; no habilita envíos automáticos.</p><span class="status pending">Conexión verificada · plantillas pendientes</span></div>
+              <div class="card"><div class="large-channel">☁</div><h2>WhatsApp Cloud API</h2><p class="muted">Conexión oficial de Meta. Se necesitan token vigente, número registrado, webhook firmado y plantillas aprobadas. El acceso a la bandeja no confirma que Meta esté recibiendo y entregando mensajes.</p><span class="status pending">Requiere diagnóstico de administración</span></div>
             </div>
             <div id="apiOwnerPanel" class="card api-control-panel" hidden>
               <div class="card-header api-control-head">
@@ -574,6 +574,6 @@ Si no deseas recibir más mensajes comerciales, responde SALIR.</div>
   </aside>
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
-  <script type="module" src="./app.js?v=20261128-inbox-newest"></script>
+  <script type="module" src="./app.js?v=yjk-inbox-01"></script>
 </body>
 </html>
