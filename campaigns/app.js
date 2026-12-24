@@ -1775,7 +1775,7 @@ async function inboxLoadList({quiet=false}={}){
     const hasNewConversation=nextRows.some(row=>!priorPhones.has(row.telefono));
     const hasMoreUnread=nextRows.some(row=>Number(row.no_leidos||0)>(priorUnread.get(row.telefono)||0));
     inboxState.conversations=nextRows;
-    inboxState.moreMayExist=Boolean(result.more_may_exist);
+    inboxState.moreMayExist=Boolean(result.more_may_exist)||nextRows.length>=200;
     inboxRenderList();
     $('inboxLastSync').textContent='Actualizado '+inboxTime(new Date().toISOString());
     $('inboxConnection').className='wa-inbox-live';
@@ -1962,7 +1962,8 @@ async function inboxReplyToClient(event){
 function inboxStart(){
   if(inboxState.pollTimer)clearInterval(inboxState.pollTimer);
   inboxLoadList();
-  apiBatchRequest('GET',{action:'status',org_id:state.org.id}).then(result=>{
+  $('inboxReports').hidden=!state.isSuperAdmin;
+  if(state.isSuperAdmin&&state.org)apiBatchRequest('GET',{action:'status',org_id:state.org.id}).then(result=>{
     if(result.batch)apiBatchState.currentId=result.batch.id;
     const label=$('inboxBatchReportLabel');
     if(label)label.textContent=result.batch?'Última base: '+(result.batch.archivo||'Sin nombre')+' · '+result.batch.total+' contactos':'No hay una base de envíos masivos registrada.';
@@ -1986,7 +1987,7 @@ async function inboxRefreshBadge(){
     const response=await inboxRequest('GET',{action:'list'});
     if(state.page==='bandeja')return; // evitar que un refresco del menú sobrescriba la búsqueda del chat
     inboxState.conversations=response.conversations||[];
-    inboxState.moreMayExist=Boolean(response.more_may_exist);
+    inboxState.moreMayExist=Boolean(response.more_may_exist)||inboxState.conversations.length>=200;
     inboxUpdateCounters();
   }catch(_error){
     // La bandeja podrá consultarse manualmente; no interrumpir otras secciones.
